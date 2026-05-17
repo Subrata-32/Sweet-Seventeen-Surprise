@@ -22,8 +22,8 @@ body {
   min-height: 100vh;
 }
 
-/* ========== PASSWORD SCREEN ========== */
-.password-screen {
+/* ========== PASSWORD SCREEN (PIN PAD) ========== */
+.pw-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -32,7 +32,7 @@ body {
   overflow: hidden;
 }
 
-.password-bg {
+.pw-bg {
   position: fixed;
   inset: 0;
   background: linear-gradient(135deg, #FFE4F0 0%, #FFF0FB 25%, #F0FAFF 50%, #FFF7E6 75%, #FFE4F0 100%);
@@ -47,124 +47,159 @@ body {
   100% { background-position: 0% 50%; }
 }
 
-.password-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  border-radius: 32px;
-  padding: 40px 36px 36px;
-  width: min(420px, 90vw);
+.pw-float {
+  position: fixed;
+  font-size: 1.8rem;
+  pointer-events: none;
+  select: none;
+  z-index: 0;
+}
+
+.pw-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px);
+  border-radius: 36px;
+  padding: 32px 28px 28px;
+  width: min(360px, 92vw);
   box-shadow:
-    0 20px 60px rgba(255, 133, 162, 0.2),
-    0 4px 20px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  border: 1.5px solid rgba(255, 133, 162, 0.2);
+    0 24px 64px rgba(255, 133, 162, 0.22),
+    0 4px 20px rgba(0,0,0,0.06),
+    inset 0 1px 0 rgba(255,255,255,0.9);
+  border: 1.5px solid rgba(255, 133, 162, 0.18);
   text-align: center;
   position: relative;
   z-index: 1;
 }
 
-.ice-cream-top {
+.pw-cone {
   display: flex;
   justify-content: center;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 
-.password-title {
+.pw-title {
   font-family: 'Dancing Script', cursive;
-  font-size: 2.4rem;
+  font-size: 2rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #FF85A2, #C8A2C8, #87CEEB);
+  background: linear-gradient(135deg, #FF85A2, #C8A2C8);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  margin-bottom: 4px;
+}
+
+.pw-sub {
+  color: #B090A0;
+  font-size: 0.85rem;
+  margin-bottom: 22px;
+}
+
+/* PIN boxes */
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
   margin-bottom: 8px;
 }
 
-.password-subtitle {
-  color: #A0728C;
-  font-size: 0.9rem;
-  margin-bottom: 28px;
-  font-weight: 400;
-}
-
-.input-wrapper {
-  position: relative;
-  margin-bottom: 12px;
-}
-
-.password-input {
-  width: 100%;
-  padding: 14px 48px 14px 18px;
-  border-radius: 16px;
+.pin-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   border: 2px solid rgba(255, 133, 162, 0.3);
-  background: rgba(255, 255, 255, 0.9);
-  font-size: 1rem;
-  font-family: 'Nunito', sans-serif;
-  color: #5A3040;
-  outline: none;
-  transition: all 0.3s;
-  letter-spacing: 0.1em;
-}
-
-.password-input::placeholder {
-  color: #D4A0B0;
-  letter-spacing: normal;
-}
-
-.password-input:focus {
-  border-color: #FF85A2;
-  box-shadow: 0 0 0 4px rgba(255, 133, 162, 0.12);
-}
-
-.input-error {
-  border-color: #FF4040 !important;
-  animation: shake 0.4s ease;
-}
-
-.input-icon {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.1rem;
-}
-
-.error-msg {
-  color: #FF4040;
-  font-size: 0.82rem;
-  margin-bottom: 10px;
-  font-weight: 600;
-}
-
-.unlock-btn {
-  width: 100%;
-  padding: 14px;
-  border-radius: 16px;
-  border: none;
-  background: linear-gradient(135deg, #FF85A2, #FF6B9D);
-  color: white;
-  font-size: 1rem;
-  font-weight: 700;
-  font-family: 'Nunito', sans-serif;
-  cursor: pointer;
+  background: rgba(255, 240, 245, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  box-shadow: 0 8px 24px rgba(255, 133, 162, 0.4);
-  transition: box-shadow 0.3s;
-  margin-top: 8px;
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.unlock-btn:hover {
-  box-shadow: 0 12px 32px rgba(255, 133, 162, 0.5);
+.pin-box-filled {
+  border-color: #FF85A2;
+  background: rgba(255, 133, 162, 0.08);
 }
 
-.btn-emoji { font-size: 1.2rem; }
+.pin-box-error {
+  border-color: #FF4040;
+  background: rgba(255, 64, 64, 0.08);
+}
 
-.hint-text {
-  margin-top: 18px;
-  font-size: 0.78rem;
+.pin-box-success {
+  border-color: #4CAF50;
+  background: rgba(76, 175, 80, 0.08);
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF85A2, #FF6B9D);
+  box-shadow: 0 2px 8px rgba(255, 107, 157, 0.4);
+}
+
+.pw-error {
+  color: #FF4040;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  min-height: 20px;
+}
+
+.pw-success {
+  color: #4CAF50;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  min-height: 20px;
+}
+
+/* Numpad */
+.numpad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.numpad-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.numpad-key {
+  width: 76px;
+  height: 56px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 133, 162, 0.2);
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  color: #5A3040;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06), 0 1px 0 rgba(255,255,255,0.8) inset;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.numpad-key:active {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  transform: translateY(1px);
+}
+
+.numpad-key-clear {
+  color: #E0607A;
+  font-size: 1.1rem;
+}
+
+.numpad-key-back {
+  color: #A0728C;
+  font-size: 1rem;
+}
+
+.pw-hint {
+  margin-top: 16px;
+  font-size: 0.75rem;
   color: #C4A0B0;
   font-style: italic;
 }

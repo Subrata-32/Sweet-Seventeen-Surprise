@@ -5,7 +5,17 @@ import Cake from "../components/Cake";
 import Notebook from "../components/Notebook";
 import { playHappyBirthday } from "../utils/music";
 
-const PHOTOS = ["/photo1.jpg", "/photo2.png", "/photo3.jpg"];
+const PHOTOS = [
+  "/photo1.jpg", "/photo2.png", "/photo3.jpg",
+  "/photo4.jpg", "/photo5.jpg", "/photo6.jpg",
+  "/photo7.jpg", "/photo8.jpg", "/photo9.jpg", "/photo10.jpg",
+];
+
+const PHOTO_LABELS = [
+  "Always beautiful", "Tiny wonder", "Glow queen",
+  "Big smiles", "Family love", "Goofball vibes",
+  "Elegance", "Laid-back queen", "Little champ", "Night vibes",
+];
 
 export default function BirthdayMain() {
   const [section, setSection] = useState<"cake" | "balloons" | "notebook">("cake");
@@ -36,14 +46,14 @@ export default function BirthdayMain() {
   const blowCandles = () => {
     setCandlesLit(false);
     setConfettiPop(true);
-    setTimeout(() => setConfettiPop(false), 3000);
+    setTimeout(() => setConfettiPop(false), 3500);
   };
 
   return (
     <div className="birthday-main">
       <div className="birthday-bg" />
 
-      {confettiPop && <ConfettiBurst />}
+      <AnimatePresence>{confettiPop && <ConfettiBurst />}</AnimatePresence>
 
       <motion.div
         className="birthday-header"
@@ -56,17 +66,17 @@ export default function BirthdayMain() {
           <span className="title-word glow">17th</span>{" "}
           <span className="title-word">Birthday!</span>
         </h1>
-        <p className="birthday-subtitle">May your day be as sweet as ice cream</p>
+        <p className="birthday-subtitle">May your day be as sweet as ice cream 🍦</p>
       </motion.div>
 
-      <div className="music-toggle" onClick={toggleMusic}>
+      <button className="music-toggle" onClick={toggleMusic} title={musicPlaying ? "Pause music" : "Play music"}>
         <motion.div
           animate={musicPlaying ? { rotate: 360 } : { rotate: 0 }}
           transition={musicPlaying ? { duration: 4, repeat: Infinity, ease: "linear" } : {}}
         >
           {musicPlaying ? "🎵" : "🔇"}
         </motion.div>
-      </div>
+      </button>
 
       <nav className="section-nav">
         {(["cake", "balloons", "notebook"] as const).map((s) => (
@@ -75,44 +85,26 @@ export default function BirthdayMain() {
             className={`nav-btn ${section === s ? "nav-btn-active" : ""}`}
             onClick={() => setSection(s)}
             whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.93 }}
           >
-            {s === "cake" ? "🎂 Cake" : s === "balloons" ? "🎈 Moments" : "📓 Message"}
+            {s === "cake" ? "🎂 Cake" : s === "balloons" ? "🎈 Moments" : "📝 Message"}
           </motion.button>
         ))}
       </nav>
 
       <AnimatePresence mode="wait">
         {section === "cake" && (
-          <motion.div
-            key="cake"
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 30 }}
-            className="section-content"
-          >
+          <motion.div key="cake" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="section-content">
             <Cake candlesLit={candlesLit} onBlow={blowCandles} />
           </motion.div>
         )}
         {section === "balloons" && (
-          <motion.div
-            key="balloons"
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 30 }}
-            className="section-content"
-          >
-            <Balloons photos={PHOTOS} />
+          <motion.div key="balloons" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="section-content">
+            <Balloons photos={PHOTOS} labels={PHOTO_LABELS} />
           </motion.div>
         )}
         {section === "notebook" && (
-          <motion.div
-            key="notebook"
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 30 }}
-            className="section-content"
-          >
+          <motion.div key="notebook" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="section-content">
             <Notebook />
           </motion.div>
         )}
@@ -122,11 +114,11 @@ export default function BirthdayMain() {
 }
 
 function ConfettiBurst() {
-  const pieces = Array.from({ length: 60 }, (_, i) => ({
+  const pieces = Array.from({ length: 70 }, (_, i) => ({
     id: i,
     x: Math.random() * 100,
-    color: ["#FF85A2", "#FFD700", "#B5E8FF", "#C8A2C8", "#90EE90", "#FFB347"][Math.floor(Math.random() * 6)],
-    delay: Math.random() * 0.5,
+    color: ["#FF85A2", "#FFD700", "#B5E8FF", "#C8A2C8", "#90EE90", "#FFB347", "#FF6B9D", "#87CEEB"][i % 8],
+    delay: Math.random() * 0.6,
     size: 6 + Math.random() * 10,
   }));
 
@@ -136,21 +128,10 @@ function ConfettiBurst() {
         <motion.div
           key={p.id}
           className="confetti-piece"
-          style={{
-            left: `${p.x}%`,
-            backgroundColor: p.color,
-            width: p.size,
-            height: p.size,
-            borderRadius: Math.random() > 0.5 ? "50%" : "2px",
-          }}
+          style={{ left: `${p.x}%`, backgroundColor: p.color, width: p.size, height: p.size, borderRadius: Math.random() > 0.5 ? "50%" : "2px" }}
           initial={{ y: -20, opacity: 1, rotate: 0 }}
-          animate={{
-            y: window.innerHeight + 100,
-            opacity: [1, 1, 0],
-            rotate: 360 * (Math.random() > 0.5 ? 1 : -1),
-            x: (Math.random() - 0.5) * 200,
-          }}
-          transition={{ duration: 2.5, delay: p.delay, ease: "easeIn" }}
+          animate={{ y: window.innerHeight + 100, opacity: [1, 1, 0], rotate: 360 * (Math.random() > 0.5 ? 1 : -1), x: (Math.random() - 0.5) * 220 }}
+          transition={{ duration: 2.8, delay: p.delay, ease: "easeIn" }}
         />
       ))}
     </div>
