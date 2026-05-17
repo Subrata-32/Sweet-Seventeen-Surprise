@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface Props { candlesLit: boolean; onBlow: () => void; }
+interface Props { onBlown: () => void; }
 
 const CANDLE_COLORS = ["#F472B6","#FCD34D","#86EFAC","#A5B4FC","#FCA5A5","#6EE7B7","#C4B5FD"];
 
@@ -26,10 +27,20 @@ function Candle({ lit, index }: { lit: boolean; index: number }) {
   );
 }
 
-export default function Cake({ candlesLit, onBlow }: Props) {
+export default function Cake({ onBlown }: Props) {
+  // Each mount always starts with candles lit
+  const [candlesLit, setCandlesLit] = useState(true);
+  const [blown, setBlown] = useState(false);
+
+  const blow = () => {
+    if (blown) return;
+    setCandlesLit(false);
+    setBlown(true);
+    onBlown();
+  };
+
   return (
     <div className="cake-wrap">
-      {/* Candles */}
       <div className="candles-row">
         {Array.from({ length:17 }, (_,i) => (
           <motion.div key={i}
@@ -42,37 +53,29 @@ export default function Cake({ candlesLit, onBlow }: Props) {
         ))}
       </div>
 
-      {/* Cake */}
       <motion.div className="cake-body"
         initial={{ scale:0.85, opacity:0 }} animate={{ scale:1, opacity:1 }}
         transition={{ delay:0.4, type:"spring", bounce:0.3 }}
       >
-        {/* Tier 1 */}
         <div className="cake-tier tier-1" style={{ position:"relative" }}>
           <div className="drip-bar" />
           <span>17</span>
         </div>
-
-        {/* Tier 2 */}
         <div className="cake-tier tier-2">
           {["🍓","🍒","🫐","🍓","🍒","🫐"].map((e,i) => <span key={i}>{e}</span>)}
         </div>
-
-        {/* Tier 3 */}
         <div className="cake-tier tier-3">
           {["✨","💖","🌸","💫","🌸","💖","✨"].map((e,i) => <span key={i}>{e}</span>)}
         </div>
-
         <div className="cake-plate" />
       </motion.div>
 
-      {/* CTA */}
       <AnimatePresence mode="wait">
         {candlesLit ? (
           <motion.button key="blow" className="blow-btn"
             initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }}
             exit={{ opacity:0, y:-16 }} transition={{ delay:0.7 }}
-            onClick={onBlow} whileHover={{ scale:1.04 }} whileTap={{ scale:0.96 }}
+            onClick={blow} whileHover={{ scale:1.04 }} whileTap={{ scale:0.96 }}
           >
             <span>💨</span> Blow the Candles!
           </motion.button>

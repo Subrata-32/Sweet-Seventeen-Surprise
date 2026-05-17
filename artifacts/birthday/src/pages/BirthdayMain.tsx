@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Cake from "../components/Cake";
 import Moments from "../components/Moments";
@@ -8,12 +8,16 @@ import { playHappyBirthday } from "../utils/music";
 type Stage = "cake" | "moments" | "message";
 
 const PHOTOS = [
-  "/photo1.jpg","/photo2.png","/photo3.jpg","/photo4.jpg","/photo5.jpg",
-  "/photo7.jpg","/photo8.jpg","/photo9.jpg","/photo10.jpg",
+  "/photo1.jpg","/photo2.png","/photo3.jpg","/photo4.jpg",
+  "/photo5.jpg","/photo7.jpg","/photo8.jpg","/photo9.jpg",
+  "/photo10.jpg","/photo11.jpg","/photo12.jpg","/photo13.jpg",
+  "/photo14.jpg","/photo15.jpg","/photo16.jpg",
 ];
 const LABELS = [
   "Always radiant","Tiny wonder","Glow queen","Big smiles",
-  "Family love","Elegance","Laid-back","Little champ","Night vibes",
+  "Family love","Elegance","Laid-back","Little champ",
+  "Night vibes","Together","Selfie queen","Dreamy",
+  "Cosy vibes","Drama queen","Valentine look",
 ];
 
 const Sprinkle = ({ style }: { style: React.CSSProperties }) => (
@@ -22,12 +26,17 @@ const Sprinkle = ({ style }: { style: React.CSSProperties }) => (
 
 export default function BirthdayMain() {
   const [stage, setStage] = useState<Stage>("cake");
-  const [candlesLit, setCandlesLit] = useState(true);
+  // Use a key per stage so components fully remount when going back
+  const [cakeKey,    setCakeKey]    = useState(0);
+  const [momentsKey, setMomentsKey] = useState(0);
+
   const [showMomentsBtn, setShowMomentsBtn] = useState(false);
-  const [showMsgBtn, setShowMsgBtn] = useState(false);
-  const [confetti, setConfetti] = useState(false);
-  const [musicOn, setMusicOn] = useState(false);
-  const stopRef = useRef<(() => void) | null>(null);
+  const [showMsgBtn,     setShowMsgBtn]     = useState(false);
+  const [confetti,       setConfetti]       = useState(false);
+  const [musicOn,        setMusicOn]        = useState(false);
+
+  const stopRef    = useRef<(() => void) | null>(null);
+  const msgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const { stop } = playHappyBirthday();
@@ -45,18 +54,42 @@ export default function BirthdayMain() {
     }
   };
 
-  const blowCandles = () => {
-    setCandlesLit(false);
+  // ── Cake: candles blown ──────────────────────────────────────
+  const handleCandlesBlown = () => {
     setConfetti(true);
     setTimeout(() => setConfetti(false), 3500);
     setTimeout(() => setShowMomentsBtn(true), 2200);
   };
 
+  // ── Go to Moments ────────────────────────────────────────────
   const goMoments = () => {
     setStage("moments");
     setShowMomentsBtn(false);
-    setTimeout(() => setShowMsgBtn(true), 12000);
+    // Start 12 s timer for message button
+    if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+    msgTimerRef.current = setTimeout(() => setShowMsgBtn(true), 12000);
   };
+
+  // ── Back handler: full reset ─────────────────────────────────
+  const goBack = useCallback(() => {
+    if (stage === "message") {
+      // Back to Moments — reset moments (remount) and restart timer
+      setMomentsKey(k => k + 1);
+      setShowMsgBtn(false);
+      if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+      msgTimerRef.current = setTimeout(() => setShowMsgBtn(true), 12000);
+      setStage("moments");
+    } else if (stage === "moments") {
+      // Back to Cake — reset cake (remount), clear all moment state
+      if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+      setShowMomentsBtn(false);
+      setShowMsgBtn(false);
+      setCakeKey(k => k + 1);
+      setStage("cake");
+    }
+  }, [stage]);
+
+  useEffect(() => () => { if (msgTimerRef.current) clearTimeout(msgTimerRef.current); }, []);
 
   const sprinkles = [
     { top:"5%",  left:"2%",  backgroundColor:"#FBCFE8", transform:"rotate(-30deg)" },
@@ -83,31 +116,13 @@ export default function BirthdayMain() {
 
       <AnimatePresence>{confetti && <ConfettiBurst />}</AnimatePresence>
 
-      {/* Header */}
-      <motion.div className="bd-header"
-        initial={{ y:-30, opacity:0 }} animate={{ y:0, opacity:1 }}
-        transition={{ type:"spring", bounce:0.3 }}
-      >
-        <h1 className="bd-title">
-          <span className="rose">Happy </span>
-          <span className="gold">17th </span>
-          <span className="rose">Birthday!</span>
-        </h1>
-        <p className="bd-sub">May every moment be as sweet as your favourite ice cream 🍦</p>
-      </motion.div>
-
       {/* Back button */}
       <AnimatePresence>
         {stage !== "cake" && (
-          <motion.button
-            className="back-fab"
-            onClick={() => setStage(stage === "message" ? "moments" : "cake")}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            whileHover={{ scale: 1.06 }}
-            whileTap={{ scale: 0.94 }}
-            title="Go back"
+          <motion.button className="back-fab"
+            onClick={goBack}
+            initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-20 }}
+            whileHover={{ scale:1.06 }} whileTap={{ scale:0.94 }}
           >
             ← Back
           </motion.button>
@@ -120,37 +135,47 @@ export default function BirthdayMain() {
           animate={musicOn ? { rotate:360 } : { rotate:0 }}
           transition={musicOn ? { duration:4, repeat:Infinity, ease:"linear" } : {}}
           style={{ display:"block" }}
-        >
-          {musicOn ? "🎵" : "🔇"}
-        </motion.span>
+        >{musicOn ? "🎵" : "🔇"}</motion.span>
       </button>
 
+      {/* Header — hidden in moments (fullscreen) */}
+      {stage !== "moments" && (
+        <motion.div className="bd-header"
+          initial={{ y:-30, opacity:0 }} animate={{ y:0, opacity:1 }}
+          transition={{ type:"spring", bounce:0.3 }}
+        >
+          <h1 className="bd-title">
+            <span className="rose">Happy </span>
+            <span className="gold">17th </span>
+            <span className="rose">Birthday!</span>
+          </h1>
+          <p className="bd-sub">May every moment be as sweet as your favourite ice cream 🍦</p>
+        </motion.div>
+      )}
+
       {/* Stage content */}
-      <div className="bd-section">
+      <div className={stage === "moments" ? "" : "bd-section"}>
         <AnimatePresence mode="wait">
 
           {stage === "cake" && (
-            <motion.div key="cake"
+            <motion.div key={`cake-${cakeKey}`}
               initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-24 }}
             >
               <h2 className="section-title">Make a Wish ✨</h2>
               <p className="section-sub">All 17 candles are lit just for you</p>
-              <Cake candlesLit={candlesLit} onBlow={blowCandles} />
-
+              <Cake key={cakeKey} onBlown={handleCandlesBlown} />
               <AnimatePresence>
                 {showMomentsBtn && (
                   <motion.div className="next-btn-wrap"
                     initial={{ opacity:0, scale:0.85 }} animate={{ opacity:1, scale:1 }}
                     exit={{ opacity:0 }} transition={{ type:"spring", bounce:0.45 }}
                   >
-                    <motion.button className="next-btn"
-                      onClick={goMoments}
+                    <motion.button className="next-btn" onClick={goMoments}
                       animate={{ boxShadow:["0 8px 28px rgba(236,72,153,0.3)","0 8px 40px rgba(236,72,153,0.55)","0 8px 28px rgba(236,72,153,0.3)"] }}
                       transition={{ duration:1.6, repeat:Infinity }}
                       whileHover={{ scale:1.04 }} whileTap={{ scale:0.97 }}
                     >
-                      <span>See Your Moments</span>
-                      <span>🎈</span>
+                      <span>See Your Moments</span><span>🎈</span>
                     </motion.button>
                   </motion.div>
                 )}
@@ -159,27 +184,23 @@ export default function BirthdayMain() {
           )}
 
           {stage === "moments" && (
-            <motion.div key="moments"
-              initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-24 }}
+            <motion.div key={`moments-${momentsKey}`}
+              initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
             >
-              <h2 className="section-title">Your Beautiful Journey</h2>
-              <p className="section-sub">Every memory is a treasure worth keeping</p>
-              <Moments photos={PHOTOS} labels={LABELS} />
-
+              <Moments key={momentsKey} photos={PHOTOS} labels={LABELS} />
               <AnimatePresence>
                 {showMsgBtn && (
-                  <motion.div className="next-btn-wrap"
+                  <motion.div style={{ position:"fixed", bottom:40, left:"50%", transform:"translateX(-50%)", zIndex:200 }}
                     initial={{ opacity:0, scale:0.85 }} animate={{ opacity:1, scale:1 }}
                     exit={{ opacity:0 }} transition={{ type:"spring", bounce:0.45 }}
                   >
                     <motion.button className="next-btn next-btn-gold"
-                      onClick={() => setStage("message")}
-                      animate={{ boxShadow:["0 8px 28px rgba(217,119,6,0.3)","0 8px 40px rgba(217,119,6,0.55)","0 8px 28px rgba(217,119,6,0.3)"] }}
+                      onClick={() => { if(msgTimerRef.current) clearTimeout(msgTimerRef.current); setStage("message"); }}
+                      animate={{ boxShadow:["0 8px 28px rgba(217,119,6,0.3)","0 8px 44px rgba(217,119,6,0.6)","0 8px 28px rgba(217,119,6,0.3)"] }}
                       transition={{ duration:1.6, repeat:Infinity }}
                       whileHover={{ scale:1.04 }} whileTap={{ scale:0.97 }}
                     >
-                      <span>Read a Special Message</span>
-                      <span>💌</span>
+                      <span>Read a Special Message</span><span>💌</span>
                     </motion.button>
                   </motion.div>
                 )}
