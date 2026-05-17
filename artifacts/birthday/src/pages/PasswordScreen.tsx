@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-interface Props {
-  onSuccess: () => void;
-}
+interface Props { onSuccess: () => void; }
 
-const KEYS = [
-  ["1", "2", "3"],
-  ["4", "5", "6"],
-  ["7", "8", "9"],
-  ["✕", "0", "⌫"],
-];
+const KEYS = [["1","2","3"],["4","5","6"],["7","8","9"],["✕","0","⌫"]];
+
+const Sprinkle = ({ style }: { style: React.CSSProperties }) => (
+  <div className="ic-sprinkle" style={{ width: 40, height: 10, ...style }} />
+);
 
 export default function PasswordScreen({ onSuccess }: Props) {
   const [pin, setPin] = useState<string[]>([]);
@@ -19,93 +16,65 @@ export default function PasswordScreen({ onSuccess }: Props) {
   const [success, setSuccess] = useState(false);
 
   const handleKey = (key: string) => {
-    if (key === "✕") {
-      setPin([]);
-      return;
-    }
-    if (key === "⌫") {
-      setPin((p) => p.slice(0, -1));
-      return;
-    }
+    if (success) return;
+    if (key === "✕") { setPin([]); return; }
+    if (key === "⌫") { setPin(p => p.slice(0,-1)); return; }
     if (pin.length >= 4) return;
-
     const next = [...pin, key];
     setPin(next);
-
     if (next.length === 4) {
-      const value = next.join("");
-      if (value === "2006") {
+      if (next.join("") === "2006") {
         setSuccess(true);
-        setTimeout(() => onSuccess(), 900);
+        setTimeout(onSuccess, 900);
       } else {
-        setError(true);
-        setShake(true);
-        setTimeout(() => {
-          setShake(false);
-          setError(false);
-          setPin([]);
-        }, 700);
+        setError(true); setShake(true);
+        setTimeout(() => { setShake(false); setError(false); setPin([]); }, 700);
       }
     }
   };
 
+  const sprinkles = [
+    { top:"8%",  left:"6%",  backgroundColor:"#FBCFE8", transform:"rotate(-30deg)" },
+    { top:"15%", right:"8%", backgroundColor:"#A7F3D0", transform:"rotate(20deg)"  },
+    { top:"70%", left:"4%",  backgroundColor:"#FDE68A", transform:"rotate(45deg)"  },
+    { bottom:"12%", right:"5%", backgroundColor:"#BFDBFE", transform:"rotate(-15deg)" },
+    { top:"45%", left:"2%",  backgroundColor:"#FBCFE8", transform:"rotate(60deg)"  },
+    { top:"30%", right:"3%", backgroundColor:"#FDE68A", transform:"rotate(-45deg)" },
+  ];
+
   return (
     <div className="pw-screen">
-      <div className="pw-bg" />
+      <div className="ic-bg" />
+      {sprinkles.map((s,i) => <Sprinkle key={i} style={s} />)}
 
-      {/* Floating decorations */}
-      {["🍦", "🍧", "🍨", "🎀", "✨", "💖", "🌸", "🍡"].map((e, i) => (
-        <motion.div
-          key={i}
-          className="pw-float"
-          style={{
-            top: `${10 + (i * 11) % 80}%`,
-            left: i % 2 === 0 ? `${3 + (i * 7) % 12}%` : undefined,
-            right: i % 2 !== 0 ? `${3 + (i * 5) % 12}%` : undefined,
-          }}
-          animate={{ y: [-8, 8, -8], rotate: [-4, 4, -4] }}
-          transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" }}
-        >
-          {e}
-        </motion.div>
+      {["🍦","🍧","🌸","✨","🎀","🍨"].map((e,i) => (
+        <motion.div key={i} className="deco-float"
+          style={{ top:`${12+(i*14)%74}%`, left:i%2===0?`${3+(i*9)%10}%`:undefined, right:i%2!==0?`${3+(i*7)%10}%`:undefined }}
+          animate={{ y:[-8,8,-8], rotate:[-5,5,-5] }}
+          transition={{ duration:3.5+i*0.5, repeat:Infinity, ease:"easeInOut" }}
+        >{e}</motion.div>
       ))}
 
-      <motion.div
-        className="pw-card"
-        initial={{ y: 40, opacity: 0, scale: 0.9 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
-        transition={{ type: "spring", duration: 0.7, bounce: 0.35 }}
+      <motion.div className="pw-card"
+        initial={{ y:40, opacity:0, scale:0.92 }}
+        animate={{ y:0, opacity:1, scale:1 }}
+        transition={{ type:"spring", duration:0.7, bounce:0.3 }}
       >
-        {/* Top illustration */}
-        <motion.div
-          className="pw-cone"
-          animate={{ y: [-5, 5, -5] }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        <motion.div className="pw-scoop"
+          animate={{ y:[-4,4,-4] }} transition={{ duration:3, repeat:Infinity, ease:"easeInOut" }}
         >
-          <svg viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg" width="90" height="110">
-            <circle cx="50" cy="40" r="30" fill="url(#g1)" />
-            <circle cx="32" cy="48" r="20" fill="url(#g2)" />
-            <circle cx="68" cy="48" r="20" fill="url(#g3)" />
-            <ellipse cx="38" cy="32" rx="8" ry="8" fill="white" opacity="0.4" />
-            <path d="M22 58 L50 122 L78 58 Z" fill="url(#g4)" />
-            <path d="M22 58 L36 122 L50 58 Z" fill="rgba(0,0,0,0.07)" />
+          <svg viewBox="0 0 110 140" fill="none" width="88" height="108">
+            <circle cx="55" cy="42" r="32" fill="url(#s1)" />
+            <circle cx="34" cy="52" r="22" fill="url(#s2)" />
+            <circle cx="76" cy="52" r="22" fill="url(#s3)" />
+            <ellipse cx="44" cy="34" rx="9" ry="9" fill="white" opacity="0.38" />
+            <path d="M26 64 L55 134 L84 64 Z" fill="url(#s4)" />
+            <path d="M26 64 L41 134 L55 64 Z" fill="rgba(0,0,0,0.06)" />
             <defs>
-              <radialGradient id="g1" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#FFD6E7" />
-                <stop offset="100%" stopColor="#FF85A2" />
-              </radialGradient>
-              <radialGradient id="g2" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#D6F0FF" />
-                <stop offset="100%" stopColor="#87CEEB" />
-              </radialGradient>
-              <radialGradient id="g3" cx="40%" cy="35%" r="65%">
-                <stop offset="0%" stopColor="#FFF3D6" />
-                <stop offset="100%" stopColor="#FFDAB9" />
-              </radialGradient>
-              <linearGradient id="g4" x1="50" y1="58" x2="50" y2="122" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F9C784" />
-                <stop offset="100%" stopColor="#E8A850" />
-              </linearGradient>
+              <radialGradient id="s1" cx="38%" cy="33%" r="66%"><stop offset="0%" stopColor="#FDD5E9"/><stop offset="100%" stopColor="#F472B6"/></radialGradient>
+              <radialGradient id="s2" cx="38%" cy="33%" r="66%"><stop offset="0%" stopColor="#CFFAFE"/><stop offset="100%" stopColor="#67E8F9"/></radialGradient>
+              <radialGradient id="s3" cx="38%" cy="33%" r="66%"><stop offset="0%" stopColor="#FEF3C7"/><stop offset="100%" stopColor="#FCD34D"/></radialGradient>
+              <linearGradient id="s4" x1="55" y1="64" x2="55" y2="134" gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#FDE68A"/><stop offset="100%" stopColor="#D97706"/></linearGradient>
             </defs>
           </svg>
         </motion.div>
@@ -113,74 +82,48 @@ export default function PasswordScreen({ onSuccess }: Props) {
         <h1 className="pw-title">Birthday Surprise</h1>
         <p className="pw-sub">Enter the 4-digit secret code</p>
 
-        {/* PIN dots */}
-        <motion.div
-          className="pin-dots"
-          animate={shake ? { x: [-12, 12, -10, 10, -6, 6, 0] } : { x: 0 }}
-          transition={{ duration: 0.5 }}
+        <motion.div className="pin-dots"
+          animate={shake ? { x:[-14,14,-11,11,-7,7,0] } : { x:0 }}
+          transition={{ duration:0.5 }}
         >
-          {[0, 1, 2, 3].map((i) => (
-            <motion.div
-              key={i}
-              className={`pin-box ${i < pin.length ? (error ? "pin-box-error" : success ? "pin-box-success" : "pin-box-filled") : ""}`}
-              animate={i < pin.length ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-              transition={{ duration: 0.2 }}
+          {[0,1,2,3].map(i => (
+            <motion.div key={i}
+              className={`pin-box ${i<pin.length ? (error?"pin-box-error":success?"pin-box-success":"pin-box-filled") : ""}`}
+              animate={i<pin.length ? { scale:[1,1.12,1] } : { scale:1 }}
+              transition={{ duration:0.2 }}
             >
-              {i < pin.length ? (
-                <motion.div
-                  className="pin-dot"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", bounce: 0.6 }}
+              {i<pin.length && (
+                <motion.div className="pin-dot"
+                  initial={{ scale:0 }} animate={{ scale:1 }}
+                  transition={{ type:"spring", bounce:0.7 }}
                 />
-              ) : null}
+              )}
             </motion.div>
           ))}
         </motion.div>
 
-        <AnimatePresence>
-          {error && (
-            <motion.p
-              className="pw-error"
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-            >
-              Wrong code, try again!
-            </motion.p>
-          )}
-          {success && (
-            <motion.p
-              className="pw-success"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-            >
-              ✓ Welcome!
-            </motion.p>
-          )}
-        </AnimatePresence>
+        <div className="pw-msg">
+          <AnimatePresence mode="wait">
+            {error && <motion.p key="e" className="pw-error" initial={{opacity:0,y:-6}} animate={{opacity:1,y:0}} exit={{opacity:0}}>Wrong code — try again!</motion.p>}
+            {success && <motion.p key="s" className="pw-success" initial={{opacity:0,scale:0.8}} animate={{opacity:1,scale:1}}>Welcome! 🎉</motion.p>}
+          </AnimatePresence>
+        </div>
 
-        {/* Numpad */}
         <div className="numpad">
-          {KEYS.map((row, ri) => (
+          {KEYS.map((row,ri) => (
             <div key={ri} className="numpad-row">
-              {row.map((key) => (
-                <motion.button
-                  key={key}
-                  className={`numpad-key ${key === "✕" ? "numpad-key-clear" : key === "⌫" ? "numpad-key-back" : ""}`}
+              {row.map(key => (
+                <motion.button key={key}
+                  className={`numpad-key ${key==="✕"?"numpad-key-clear":key==="⌫"?"numpad-key-back":""}`}
                   onClick={() => handleKey(key)}
-                  whileHover={{ scale: 1.07, backgroundColor: key.match(/\d/) ? "rgba(255,133,162,0.15)" : undefined }}
-                  whileTap={{ scale: 0.92 }}
-                  disabled={success}
-                >
-                  {key}
-                </motion.button>
+                  whileTap={{ scale:0.9 }} disabled={success}
+                >{key}</motion.button>
               ))}
             </div>
           ))}
         </div>
 
-        <p className="pw-hint">Hint: The year she was born</p>
+        <p className="pw-hint">Hint: The year she came into this world 🌟</p>
       </motion.div>
     </div>
   );
