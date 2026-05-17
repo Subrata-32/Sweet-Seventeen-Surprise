@@ -96,6 +96,24 @@ export default function BirthdayMain() {
         <p className="bd-sub">May every moment be as sweet as your favourite ice cream 🍦</p>
       </motion.div>
 
+      {/* Back button */}
+      <AnimatePresence>
+        {stage !== "cake" && (
+          <motion.button
+            className="back-fab"
+            onClick={() => setStage(stage === "message" ? "moments" : "cake")}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.94 }}
+            title="Go back"
+          >
+            ← Back
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* Music FAB */}
       <button className="music-fab" onClick={toggleMusic} title={musicOn?"Pause":"Play"}>
         <motion.span

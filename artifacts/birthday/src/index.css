@@ -184,6 +184,17 @@ body {
   font-size: clamp(0.9rem, 2.5vw, 1.1rem); font-weight: 400;
 }
 
+.back-fab {
+  position: fixed; top: 18px; left: 18px;
+  padding: 10px 20px; border-radius: 50px;
+  border: 1.5px solid rgba(244, 114, 182, 0.25);
+  background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px);
+  color: #A0728C; font-size: 0.9rem; font-weight: 600;
+  font-family: 'Nunito', sans-serif; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(180, 100, 120, 0.15);
+  z-index: 100;
+}
+
 .music-fab {
   position: fixed; top: 18px; right: 18px;
   width: 46px; height: 46px; border-radius: 50%;
