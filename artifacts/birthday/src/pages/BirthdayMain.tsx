@@ -2,10 +2,10 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Cake from "../components/Cake";
 import Moments from "../components/Moments";
-import Notebook from "../components/Notebook";
+import Diary from "../components/Diary";
 import { playHappyBirthday } from "../utils/music";
 
-type Stage = "cake" | "moments" | "message";
+type Stage = "cake" | "moments";
 
 const PHOTOS = [
   "/photo1.jpg","/photo2.png","/photo3.jpg","/photo4.jpg",
@@ -21,21 +21,21 @@ const LABELS = [
 ];
 
 const Sprinkle = ({ style }: { style: React.CSSProperties }) => (
-  <div className="ic-sprinkle" style={{ width:44, height:11, ...style }} />
+  <div className="ic-sprinkle" style={{ width: 44, height: 11, ...style }} />
 );
 
 export default function BirthdayMain() {
   const [stage, setStage] = useState<Stage>("cake");
-  // Use a key per stage so components fully remount when going back
   const [cakeKey,    setCakeKey]    = useState(0);
   const [momentsKey, setMomentsKey] = useState(0);
 
   const [showMomentsBtn, setShowMomentsBtn] = useState(false);
   const [showMsgBtn,     setShowMsgBtn]     = useState(false);
+  const [showDiary,      setShowDiary]      = useState(false);
   const [confetti,       setConfetti]       = useState(false);
   const [musicOn,        setMusicOn]        = useState(false);
 
-  const stopRef    = useRef<(() => void) | null>(null);
+  const stopRef     = useRef<(() => void) | null>(null);
   const msgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -54,40 +54,32 @@ export default function BirthdayMain() {
     }
   };
 
-  // ── Cake: candles blown ──────────────────────────────────────
   const handleCandlesBlown = () => {
     setConfetti(true);
     setTimeout(() => setConfetti(false), 3500);
     setTimeout(() => setShowMomentsBtn(true), 2200);
   };
 
-  // ── Go to Moments ────────────────────────────────────────────
   const goMoments = () => {
     setStage("moments");
     setShowMomentsBtn(false);
-    // Start 12 s timer for message button
     if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
     msgTimerRef.current = setTimeout(() => setShowMsgBtn(true), 12000);
   };
 
-  // ── Back handler: full reset ─────────────────────────────────
   const goBack = useCallback(() => {
-    if (stage === "message") {
-      // Back to Moments — reset moments (remount) and restart timer
-      setMomentsKey(k => k + 1);
-      setShowMsgBtn(false);
-      if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
-      msgTimerRef.current = setTimeout(() => setShowMsgBtn(true), 12000);
-      setStage("moments");
-    } else if (stage === "moments") {
-      // Back to Cake — reset cake (remount), clear all moment state
+    if (showDiary) {
+      setShowDiary(false);
+      return;
+    }
+    if (stage === "moments") {
       if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
       setShowMomentsBtn(false);
       setShowMsgBtn(false);
       setCakeKey(k => k + 1);
       setStage("cake");
     }
-  }, [stage]);
+  }, [stage, showDiary]);
 
   useEffect(() => () => { if (msgTimerRef.current) clearTimeout(msgTimerRef.current); }, []);
 
@@ -105,20 +97,22 @@ export default function BirthdayMain() {
   return (
     <div className="birthday-main">
       <div className="ic-bg" />
-      {sprinkles.map((s,i) => <Sprinkle key={i} style={s} />)}
+      {stage === "cake" && sprinkles.map((s,i) => <Sprinkle key={i} style={s} />)}
 
       {["🍦","🍧","🍨","🍡","✨","🌸"].map((e,i) => (
-        <motion.div key={i} className="deco-float"
-          style={{ top:`${8+(i*15)%78}%`, left:i%2===0?`${1+(i*8)%8}%`:undefined, right:i%2!==0?`${1+(i*6)%8}%`:undefined }}
-          animate={{ y:[-10,10,-10] }} transition={{ duration:4+i*0.6, repeat:Infinity, ease:"easeInOut" }}
-        >{e}</motion.div>
+        stage === "cake" && (
+          <motion.div key={i} className="deco-float"
+            style={{ top:`${8+(i*15)%78}%`, left:i%2===0?`${1+(i*8)%8}%`:undefined, right:i%2!==0?`${1+(i*6)%8}%`:undefined }}
+            animate={{ y:[-10,10,-10] }} transition={{ duration:4+i*0.6, repeat:Infinity, ease:"easeInOut" }}
+          >{e}</motion.div>
+        )
       ))}
 
       <AnimatePresence>{confetti && <ConfettiBurst />}</AnimatePresence>
 
-      {/* Back button */}
+      {/* Back button — on cake: hidden. On moments: go to cake. Diary open: close diary */}
       <AnimatePresence>
-        {stage !== "cake" && (
+        {(stage === "moments" || showDiary) && (
           <motion.button className="back-fab"
             onClick={goBack}
             initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-20 }}
@@ -130,7 +124,7 @@ export default function BirthdayMain() {
       </AnimatePresence>
 
       {/* Music FAB */}
-      <button className="music-fab" onClick={toggleMusic} title={musicOn?"Pause":"Play"}>
+      <button className="music-fab" onClick={toggleMusic}>
         <motion.span
           animate={musicOn ? { rotate:360 } : { rotate:0 }}
           transition={musicOn ? { duration:4, repeat:Infinity, ease:"linear" } : {}}
@@ -138,8 +132,8 @@ export default function BirthdayMain() {
         >{musicOn ? "🎵" : "🔇"}</motion.span>
       </button>
 
-      {/* Header — hidden in moments (fullscreen) */}
-      {stage !== "moments" && (
+      {/* Header — only on cake */}
+      {stage === "cake" && (
         <motion.div className="bd-header"
           initial={{ y:-30, opacity:0 }} animate={{ y:0, opacity:1 }}
           transition={{ type:"spring", bounce:0.3 }}
@@ -164,6 +158,7 @@ export default function BirthdayMain() {
               <h2 className="section-title">Make a Wish ✨</h2>
               <p className="section-sub">All 17 candles are lit just for you</p>
               <Cake key={cakeKey} onBlown={handleCandlesBlown} />
+
               <AnimatePresence>
                 {showMomentsBtn && (
                   <motion.div className="next-btn-wrap"
@@ -186,40 +181,50 @@ export default function BirthdayMain() {
           {stage === "moments" && (
             <motion.div key={`moments-${momentsKey}`}
               initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
+              style={{ position:"relative" }}
             >
               <Moments key={momentsKey} photos={PHOTOS} labels={LABELS} />
+
+              {/* Special message button — fixed to bottom centre */}
               <AnimatePresence>
-                {showMsgBtn && (
-                  <motion.div style={{ position:"fixed", bottom:40, left:"50%", transform:"translateX(-50%)", zIndex:200 }}
-                    initial={{ opacity:0, scale:0.85 }} animate={{ opacity:1, scale:1 }}
-                    exit={{ opacity:0 }} transition={{ type:"spring", bounce:0.45 }}
+                {showMsgBtn && !showDiary && (
+                  <motion.div
+                    style={{ position:"fixed", bottom:"clamp(28px,5vh,52px)", left:"50%", transform:"translateX(-50%)", zIndex:200 }}
+                    initial={{ opacity:0, scale:0.8, y:20 }}
+                    animate={{ opacity:1, scale:1, y:0 }}
+                    exit={{ opacity:0, scale:0.8 }}
+                    transition={{ type:"spring", bounce:0.5 }}
                   >
-                    <motion.button className="next-btn next-btn-gold"
-                      onClick={() => { if(msgTimerRef.current) clearTimeout(msgTimerRef.current); setStage("message"); }}
-                      animate={{ boxShadow:["0 8px 28px rgba(217,119,6,0.3)","0 8px 44px rgba(217,119,6,0.6)","0 8px 28px rgba(217,119,6,0.3)"] }}
+                    <motion.button
+                      onClick={() => setShowDiary(true)}
+                      style={{
+                        padding:"clamp(14px,2.5vw,18px) clamp(28px,5vw,44px)",
+                        borderRadius:50, border:"none",
+                        background:"linear-gradient(135deg, #D97706, #FBBF24)",
+                        color:"white", fontFamily:"'Nunito', sans-serif",
+                        fontSize:"clamp(0.95rem,2.5vw,1.1rem)", fontWeight:700,
+                        cursor:"pointer", display:"flex", alignItems:"center", gap:10,
+                        whiteSpace:"nowrap",
+                      }}
+                      animate={{ boxShadow:["0 8px 28px rgba(217,119,6,0.4)","0 8px 48px rgba(217,119,6,0.7)","0 8px 28px rgba(217,119,6,0.4)"] }}
                       transition={{ duration:1.6, repeat:Infinity }}
-                      whileHover={{ scale:1.04 }} whileTap={{ scale:0.97 }}
+                      whileHover={{ scale:1.05 }} whileTap={{ scale:0.96 }}
                     >
-                      <span>Read a Special Message</span><span>💌</span>
+                      <span>💌</span>
+                      <span>Read a Special Message</span>
                     </motion.button>
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
           )}
-
-          {stage === "message" && (
-            <motion.div key="message"
-              initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-24 }}
-            >
-              <h2 className="section-title">A Message From the Heart</h2>
-              <p className="section-sub">Written just for you, with all the love in the world</p>
-              <Notebook />
-            </motion.div>
-          )}
-
         </AnimatePresence>
       </div>
+
+      {/* Diary overlay */}
+      <AnimatePresence>
+        {showDiary && <Diary onClose={() => setShowDiary(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
